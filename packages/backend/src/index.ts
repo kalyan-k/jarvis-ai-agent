@@ -31,6 +31,8 @@ declare module '@fastify/jwt' {
 
 async function bootstrap() {
   console.log('🚀 Bootstrapping JARVIS server...');
+  console.log(`✓ Gemini API key loaded (${env.GEMINI_API_KEY.slice(0, 8)}…)`);
+
   const fastify = Fastify({
     logger: {
       level: env.NODE_ENV === 'development' ? 'info' : 'warn',

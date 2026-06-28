@@ -1,6 +1,11 @@
+import { formatGeminiAuthError } from '../../config/gemini-api-key.js';
+
 /** Map raw Gemini SDK / API errors to actionable user-facing messages. */
 export function formatGeminiError(error: unknown): string {
   const raw = error instanceof Error ? error.message : 'Agent error';
+
+  const authMsg = formatGeminiAuthError(raw);
+  if (authMsg) return authMsg;
 
   if (
     raw.includes('prepayment credits are depleted') ||
@@ -23,10 +28,6 @@ export function formatGeminiError(error: unknown): string {
       'The configured Gemini model is not available. ' +
       'Set GEMINI_MODEL in packages/backend/.env (e.g. gemini-2.5-flash).'
     );
-  }
-
-  if (raw.includes('API key not valid') || raw.includes('API_KEY_INVALID')) {
-    return 'Invalid Gemini API key. Update GEMINI_API_KEY in packages/backend/.env.';
   }
 
   return raw;
