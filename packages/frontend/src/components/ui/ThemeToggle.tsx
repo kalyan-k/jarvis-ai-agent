@@ -1,6 +1,6 @@
 import React from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useThemeStore } from '@/store/theme';
 
 const ThemeToggle: React.FC<{ className?: string }> = ({ className = '' }) => {
@@ -11,18 +11,26 @@ const ThemeToggle: React.FC<{ className?: string }> = ({ className = '' }) => {
     <button
       type="button"
       onClick={toggleTheme}
-      className={`btn-ghost relative p-2.5 rounded-xl ${className}`}
+      className={`btn-ghost p-2 ${className}`}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Light mode' : 'Dark mode'}
     >
-      <motion.div
-        key={resolved}
-        initial={{ rotate: -90, opacity: 0, scale: 0.5 }}
-        animate={{ rotate: 0, opacity: 1, scale: 1 }}
-        transition={{ duration: 0.25 }}
-      >
-        {isDark ? <Sun size={18} className="text-warning" /> : <Moon size={18} className="text-primary" />}
-      </motion.div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={resolved}
+          initial={{ opacity: 0, rotate: -30, scale: 0.85 }}
+          animate={{ opacity: 1, rotate: 0, scale: 1 }}
+          exit={{ opacity: 0, rotate: 30, scale: 0.85 }}
+          transition={{ duration: 0.15 }}
+          className="flex"
+        >
+          {isDark ? (
+            <Sun size={17} strokeWidth={1.75} className="text-muted" />
+          ) : (
+            <Moon size={17} strokeWidth={1.75} className="text-muted" />
+          )}
+        </motion.span>
+      </AnimatePresence>
     </button>
   );
 };

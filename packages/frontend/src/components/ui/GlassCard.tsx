@@ -12,13 +12,6 @@ interface GlassCardProps {
   accent?: 'primary' | 'secondary' | 'accent' | 'warning';
 }
 
-const accentColors = {
-  primary: 'text-primary',
-  secondary: 'text-secondary',
-  accent: 'text-accent',
-  warning: 'text-warning',
-};
-
 const GlassCard: React.FC<GlassCardProps> = ({
   children,
   className,
@@ -26,20 +19,24 @@ const GlassCard: React.FC<GlassCardProps> = ({
   delay = 0,
   title,
   icon,
-  accent = 'primary',
 }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={clsx(hover ? 'glass-card' : 'glass p-6', className)}
+      transition={{ duration: 0.35, delay, ease: [0.4, 0, 0.2, 1] }}
+      className={clsx(
+        hover ? 'glass-card glass-card-interactive' : 'glass p-5',
+        className,
+      )}
     >
       {title && (
-        <h3 className={clsx('text-base font-semibold mb-4 flex items-center gap-2', accentColors[accent])}>
-          {icon}
-          {title}
-        </h3>
+        <div className="flex items-center gap-2.5 mb-4">
+          {icon && <div className="icon-box icon-box-sm">{icon}</div>}
+          <h3 className="text-[13px] font-semibold text-foreground-secondary tracking-tight">
+            {title}
+          </h3>
+        </div>
       )}
       {children}
     </motion.div>

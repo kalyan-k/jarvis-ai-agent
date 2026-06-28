@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Hexagon } from 'lucide-react';
 import { useAuthStore } from '@/store';
 
 const AuthCallback: React.FC = () => {
@@ -55,22 +56,25 @@ const AuthCallback: React.FC = () => {
   }, [searchParams, navigate, setAuth]);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen">
+    <div className="flex flex-col items-center justify-center min-h-screen px-4">
       <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="glass p-10 flex flex-col items-center gap-6 max-w-sm w-full mx-4"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+        className="glass p-10 flex flex-col items-center gap-6 max-w-sm w-full"
       >
-        <div className="relative w-20 h-20">
-          <div className="absolute inset-0 rounded-full border-4 border-primary/20 animate-ping" />
-          <div className="absolute inset-0 rounded-full border-4 border-t-primary border-r-secondary border-b-accent border-l-transparent animate-spin" />
-          <div className="absolute inset-3 rounded-full bg-primary-muted flex items-center justify-center">
-            <span className="text-primary text-xs font-bold tracking-widest">J</span>
+        <div className="relative w-14 h-14">
+          <div className="absolute inset-0 rounded-full border-2 border-border" />
+          <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-primary animate-spin-slow" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Hexagon size={20} strokeWidth={1.75} className="text-primary" />
           </div>
         </div>
         <div className="text-center">
-          <h2 className="text-xl font-bold mb-2">Authenticating</h2>
-          <p className="text-muted text-sm">Establishing secure connection with JARVIS...</p>
+          <h2 className="text-base font-semibold tracking-tight mb-1.5">Authenticating</h2>
+          <p className="text-[13px] text-muted leading-relaxed">
+            Establishing a secure connection...
+          </p>
         </div>
       </motion.div>
     </div>

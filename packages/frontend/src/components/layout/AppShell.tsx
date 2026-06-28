@@ -33,17 +33,19 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
         <AnimatePresence mode="wait">
           <motion.main
             key={location.pathname}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="flex-1 p-4 lg:p-6 overflow-auto custom-scrollbar"
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+            className="flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8 overflow-auto custom-scrollbar"
           >
-            {children}
+            <div className="max-w-[1600px] mx-auto w-full">{children}</div>
           </motion.main>
         </AnimatePresence>
-        <footer className="px-6 py-4 text-center text-xs text-muted border-t border-border glass">
-          <p>J.A.R.V.I.S. Artificial Intelligence System &copy; {new Date().getFullYear()}</p>
+        <footer className="px-6 py-3.5 text-center border-t border-border surface">
+          <p className="text-2xs text-muted-subtle tracking-wide">
+            J.A.R.V.I.S. &copy; {new Date().getFullYear()}
+          </p>
         </footer>
       </div>
     </div>

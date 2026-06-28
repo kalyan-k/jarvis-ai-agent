@@ -9,11 +9,20 @@ const AuthCallback = lazy(() => import('@/pages/AuthCallback'));
 const AuthError = lazy(() => import('@/pages/AuthError'));
 
 const PageLoader: React.FC = () => (
-  <div className="flex items-center justify-center min-h-[50vh]">
-    <div className="glass p-8 w-full max-w-md space-y-4">
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-32" />
-      <Skeleton className="h-4 w-full" lines={3} />
+  <div className="animate-fade-up space-y-6 max-w-4xl">
+    <div className="space-y-2">
+      <Skeleton className="h-7 w-40 rounded-md" />
+      <Skeleton className="h-4 w-64 rounded-md" />
+    </div>
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+      <div className="xl:col-span-4 space-y-4">
+        <Skeleton variant="card" />
+        <Skeleton variant="card" />
+        <Skeleton variant="card" />
+      </div>
+      <div className="xl:col-span-8">
+        <Skeleton className="h-[520px] rounded-xl" />
+      </div>
     </div>
   </div>
 );

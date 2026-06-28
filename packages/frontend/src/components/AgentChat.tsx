@@ -1,11 +1,23 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { Send, Bot, User as UserIcon, Sparkles, Mic, ImagePlus, History, Plus, Trash2 } from 'lucide-react';
+import {
+  Send,
+  Bot,
+  User as UserIcon,
+  Sparkles,
+  Mic,
+  ImagePlus,
+  History,
+  Plus,
+  Trash2,
+  MessageSquareDashed,
+} from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '@/store';
 import ReactMarkdown from 'react-markdown';
 import clsx from 'clsx';
 import { streamChat } from '@/lib/api';
 import { useConversations } from '@/hooks/useConversations';
+import Skeleton from '@/components/ui/Skeleton';
 
 interface Message {
   id: string;
@@ -22,13 +34,13 @@ const SUGGESTED_PROMPTS = [
 ];
 
 const ThinkingDots: React.FC = () => (
-  <span className="inline-flex gap-1 ml-1">
+  <span className="inline-flex gap-1 ml-1.5 align-middle">
     {[0, 1, 2].map((i) => (
       <motion.span
         key={i}
-        className="w-1.5 h-1.5 rounded-full bg-primary"
-        animate={{ opacity: [0.3, 1, 0.3] }}
-        transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }}
+        className="w-1 h-1 rounded-full bg-muted"
+        animate={{ opacity: [0.25, 0.8, 0.25] }}
+        transition={{ duration: 1.4, repeat: Infinity, delay: i * 0.18, ease: 'easeInOut' }}
       />
     ))}
   </span>
@@ -196,19 +208,19 @@ const AgentChat: React.FC = () => {
   };
 
   return (
-    <div className="flex h-full min-h-[500px] glass rounded-2xl overflow-hidden">
-      {/* Conversation History Panel */}
+    <div className="flex h-full min-h-[520px] glass rounded-xl overflow-hidden shadow-sm">
       <AnimatePresence>
         {showHistory && isAuthenticated && (
           <motion.aside
             initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 260, opacity: 1 }}
+            animate={{ width: 240, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
-            className="border-r border-border bg-card/50 overflow-hidden shrink-0"
+            transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+            className="border-r border-border bg-bg-secondary overflow-hidden shrink-0"
           >
-            <div className="w-[260px] p-3 h-full flex flex-col">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-muted">History</h3>
+            <div className="w-[240px] p-3 h-full flex flex-col">
+              <div className="flex items-center justify-between mb-3 px-1">
+                <span className="section-label">History</span>
                 <button
                   type="button"
                   onClick={startNewChat}
@@ -216,37 +228,45 @@ const AgentChat: React.FC = () => {
                   aria-label="New conversation"
                   title="New conversation"
                 >
-                  <Plus size={16} />
+                  <Plus size={15} strokeWidth={1.75} />
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto custom-scrollbar space-y-1">
+              <div className="flex-1 overflow-y-auto custom-scrollbar space-y-0.5">
                 {historyLoading ? (
-                  <div className="skeleton h-8" />
+                  <div className="space-y-2 px-1">
+                    <Skeleton className="h-8 rounded-lg" />
+                    <Skeleton className="h-8 rounded-lg" />
+                  </div>
                 ) : conversations.length === 0 ? (
-                  <p className="text-xs text-muted p-2">No conversations yet</p>
+                  <div className="empty-state py-6">
+                    <MessageSquareDashed size={18} className="text-muted-subtle mb-2" strokeWidth={1.75} />
+                    <p className="text-2xs text-muted">No conversations yet</p>
+                  </div>
                 ) : (
                   conversations.map((conv) => (
                     <div
                       key={conv.id}
                       className={clsx(
-                        'group flex items-center gap-1 rounded-lg text-xs',
-                        conversationId === conv.id ? 'bg-primary-muted' : 'hover:bg-card',
+                        'group flex items-center rounded-lg text-[13px]',
+                        conversationId === conv.id
+                          ? 'bg-primary-muted border border-primary/15'
+                          : 'hover:bg-card-hover border border-transparent',
                       )}
                     >
                       <button
                         type="button"
                         onClick={() => selectConversation(conv.id)}
-                        className="flex-1 text-left p-2 truncate"
+                        className="flex-1 text-left px-2.5 py-2 truncate text-foreground-secondary"
                       >
                         {conv.title}
                       </button>
                       <button
                         type="button"
                         onClick={() => deleteConversation(conv.id)}
-                        className="p-1.5 opacity-0 group-hover:opacity-100 text-danger transition-opacity"
+                        className="p-2 opacity-0 group-hover:opacity-100 text-muted hover:text-danger transition-all duration-150"
                         aria-label="Delete conversation"
                       >
-                        <Trash2 size={12} />
+                        <Trash2 size={13} strokeWidth={1.75} />
                       </button>
                     </div>
                   ))
@@ -258,176 +278,177 @@ const AgentChat: React.FC = () => {
       </AnimatePresence>
 
       <div className="flex flex-col flex-1 min-w-0">
-      {/* Header */}
-      <div className="px-5 py-4 border-b border-border flex items-center justify-between bg-card/50">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-muted flex items-center justify-center border border-primary/20">
-            <Bot className="text-primary" size={22} />
-          </div>
-          <div>
-            <h2 className="font-semibold tracking-wide">JARVIS Assistant</h2>
-            <p className="text-xs text-muted">Powered by Gemini · ReAct Agent</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 text-xs">
-          {isAuthenticated && (
-            <button
-              type="button"
-              onClick={() => setShowHistory(!showHistory)}
-              className={clsx('btn-ghost p-2', showHistory && 'bg-primary-muted text-primary')}
-              aria-label="Toggle conversation history"
-              title="Conversation history"
-            >
-              <History size={16} />
-            </button>
-          )}
-          <span className="relative flex h-2.5 w-2.5">
-            <span
-              className={clsx(
-                'animate-ping absolute inline-flex h-full w-full rounded-full opacity-75',
-                isAuthenticated ? 'bg-accent' : 'bg-danger',
-              )}
-            />
-            <span
-              className={clsx(
-                'relative inline-flex rounded-full h-2.5 w-2.5',
-                isAuthenticated ? 'bg-accent' : 'bg-danger',
-              )}
-            />
-          </span>
-          <span className="text-muted">{isAuthenticated ? 'Online' : 'Offline'}</span>
-        </div>
-      </div>
-
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
-        {messages.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col items-center justify-center h-full text-center px-4"
-          >
-            <div className="w-16 h-16 rounded-2xl bg-primary-muted flex items-center justify-center mb-4 animate-float">
-              <Sparkles size={32} className="text-primary" />
+        {/* Header */}
+        <div className="h-14 px-4 sm:px-5 border-b border-border flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="icon-box">
+              <Bot size={16} strokeWidth={1.75} className="text-primary" />
             </div>
-            <h3 className="text-lg font-semibold mb-2">Good day. I am JARVIS.</h3>
-            <p className="text-sm text-muted mb-6 max-w-sm">
-              {isAuthenticated
-                ? 'I am online and ready. How may I assist you?'
-                : 'Connect your Google account to unlock the full experience.'}
-            </p>
+            <div>
+              <h2 className="text-[13px] font-semibold text-foreground tracking-tight">
+                JARVIS Assistant
+              </h2>
+              <p className="text-2xs text-muted">Gemini · ReAct Agent</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
             {isAuthenticated && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-md">
-                {SUGGESTED_PROMPTS.map((prompt) => (
-                  <motion.button
-                    key={prompt}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => sendMessage(prompt)}
-                    className="text-left text-xs p-3 rounded-xl bg-card border border-border hover:border-primary/30 text-muted hover:text-foreground transition-colors"
-                  >
-                    {prompt}
-                  </motion.button>
-                ))}
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowHistory(!showHistory)}
+                className={clsx(
+                  'btn-ghost p-2',
+                  showHistory && 'bg-primary-muted text-primary',
+                )}
+                aria-label="Toggle conversation history"
+                title="Conversation history"
+              >
+                <History size={16} strokeWidth={1.75} />
+              </button>
             )}
-          </motion.div>
-        )}
+            <div className="flex items-center gap-1.5 pl-2 border-l border-border">
+              <span
+                className={clsx(
+                  'status-dot',
+                  isAuthenticated ? 'status-dot-online' : 'status-dot-offline',
+                )}
+              />
+              <span className="text-2xs text-muted hidden sm:inline">
+                {isAuthenticated ? 'Online' : 'Offline'}
+              </span>
+            </div>
+          </div>
+        </div>
 
-        <AnimatePresence>
-          {messages.map((msg) => (
+        {/* Messages */}
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-5 space-y-4 custom-scrollbar">
+          {messages.length === 0 && (
             <motion.div
-              key={msg.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className={clsx(
-                'flex items-start gap-3',
-                msg.role === 'user' && 'flex-row-reverse',
-              )}
+              transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+              className="flex flex-col items-center justify-center h-full text-center px-4 py-8"
             >
-              <div
-                className={clsx(
-                  'w-8 h-8 rounded-full flex items-center justify-center shrink-0 border',
-                  msg.role === 'user'
-                    ? 'bg-secondary-muted border-secondary/30 text-secondary'
-                    : 'bg-primary-muted border-primary/30 text-primary',
-                )}
-              >
-                {msg.role === 'user' ? <UserIcon size={14} /> : <Bot size={14} />}
+              <div className="icon-box w-12 h-12 rounded-xl mb-5">
+                <Sparkles size={20} strokeWidth={1.75} className="text-primary" />
               </div>
-              <div
-                className={clsx(
-                  'max-w-[85%] rounded-2xl px-4 py-3 border',
-                  msg.role === 'user'
-                    ? 'bg-secondary-muted border-secondary/20 rounded-tr-sm'
-                    : 'bg-card border-border rounded-tl-sm',
-                )}
-              >
-                <div className="prose-jarvis text-sm">
-                  <ReactMarkdown>{msg.content || (msg.isStreaming ? ' ' : '')}</ReactMarkdown>
+              <h3 className="text-base font-semibold tracking-tight text-foreground mb-1.5">
+                Good day. I am JARVIS.
+              </h3>
+              <p className="text-[13px] text-muted mb-8 max-w-xs leading-relaxed">
+                {isAuthenticated
+                  ? 'How may I assist you today?'
+                  : 'Connect your Google account to unlock the full experience.'}
+              </p>
+              {isAuthenticated && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-md">
+                  {SUGGESTED_PROMPTS.map((prompt, i) => (
+                    <motion.button
+                      key={prompt}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.08 + i * 0.04, duration: 0.3 }}
+                      type="button"
+                      onClick={() => sendMessage(prompt)}
+                      className="prompt-chip"
+                    >
+                      {prompt}
+                    </motion.button>
+                  ))}
                 </div>
-                {msg.isStreaming && !msg.content && <ThinkingDots />}
-                {msg.isStreaming && msg.content && (
-                  <span className="inline-block w-0.5 h-4 ml-0.5 bg-primary animate-pulse align-middle" />
-                )}
-              </div>
+              )}
             </motion.div>
-          ))}
-        </AnimatePresence>
+          )}
 
-        {isTyping && messages[messages.length - 1]?.content === '' && (
-          <div className="flex items-center gap-2 text-muted text-xs pl-11">
-            <Bot size={14} />
-            <span>JARVIS is thinking</span>
-            <ThinkingDots />
-          </div>
-        )}
-        <div ref={messagesEndRef} />
-      </div>
+          <AnimatePresence initial={false}>
+            {messages.map((msg) => (
+              <motion.div
+                key={msg.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+                className={clsx('flex items-end gap-2.5', msg.role === 'user' && 'flex-row-reverse')}
+              >
+                <div
+                  className={clsx(
+                    'icon-box icon-box-sm rounded-full',
+                    msg.role === 'user' && 'bg-primary-muted border-primary/15',
+                  )}
+                >
+                  {msg.role === 'user' ? (
+                    <UserIcon size={12} strokeWidth={1.75} />
+                  ) : (
+                    <Bot size={12} strokeWidth={1.75} className="text-primary" />
+                  )}
+                </div>
+                <div
+                  className={clsx(
+                    'chat-bubble max-w-[85%]',
+                    msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-assistant',
+                  )}
+                >
+                  <div className="prose-jarvis">
+                    <ReactMarkdown>{msg.content || (msg.isStreaming ? ' ' : '')}</ReactMarkdown>
+                  </div>
+                  {msg.isStreaming && !msg.content && <ThinkingDots />}
+                  {msg.isStreaming && msg.content && (
+                    <span className="inline-block w-px h-3.5 ml-0.5 bg-primary/70 animate-pulse align-middle" />
+                  )}
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
 
-      {/* Input */}
-      <div className="p-4 border-t border-border bg-card/50">
-        <form onSubmit={handleSubmit} className="relative flex items-center gap-2">
-          <button
-            type="button"
-            disabled
-            className="btn-ghost p-2 opacity-40 cursor-not-allowed"
-            aria-label="Upload image (coming soon)"
-            title="Image upload — coming soon"
-          >
-            <ImagePlus size={18} />
-          </button>
-          <button
-            type="button"
-            disabled
-            className="btn-ghost p-2 opacity-40 cursor-not-allowed"
-            aria-label="Voice input (coming soon)"
-            title="Voice input — coming soon"
-          >
-            <Mic size={18} />
-          </button>
-          <input
-            ref={inputRef}
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            disabled={!isAuthenticated || isTyping}
-            placeholder={isAuthenticated ? 'Type your command...' : 'Connect Google to use JARVIS'}
-            className="input-field flex-1 py-2.5"
-            aria-label="Chat message"
-          />
-          <motion.button
-            type="submit"
-            disabled={!isAuthenticated || isTyping || !input.trim()}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="btn-primary p-2.5 rounded-xl"
-            aria-label="Send message"
-          >
-            <Send size={18} />
-          </motion.button>
-        </form>
-      </div>
+          {isTyping && messages[messages.length - 1]?.content === '' && (
+            <div className="flex items-center gap-2 text-2xs text-muted pl-10">
+              <span>Thinking</span>
+              <ThinkingDots />
+            </div>
+          )}
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Input */}
+        <div className="p-3 sm:p-4 border-t border-border bg-bg-secondary/50 shrink-0">
+          <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled
+              className="btn-ghost p-2 opacity-30 cursor-not-allowed hidden sm:flex"
+              aria-label="Upload image (coming soon)"
+              title="Image upload — coming soon"
+            >
+              <ImagePlus size={17} strokeWidth={1.75} />
+            </button>
+            <button
+              type="button"
+              disabled
+              className="btn-ghost p-2 opacity-30 cursor-not-allowed hidden sm:flex"
+              aria-label="Voice input (coming soon)"
+              title="Voice input — coming soon"
+            >
+              <Mic size={17} strokeWidth={1.75} />
+            </button>
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={!isAuthenticated || isTyping}
+              placeholder={isAuthenticated ? 'Message JARVIS...' : 'Connect Google to chat'}
+              className="input-field flex-1"
+              aria-label="Chat message"
+            />
+            <button
+              type="submit"
+              disabled={!isAuthenticated || isTyping || !input.trim()}
+              className="btn-primary p-2.5 rounded-lg disabled:opacity-30"
+              aria-label="Send message"
+            >
+              <Send size={16} strokeWidth={1.75} />
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );

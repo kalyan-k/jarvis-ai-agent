@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { AlertTriangle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 
 const AuthError: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -9,25 +9,26 @@ const AuthError: React.FC = () => {
   const message = searchParams.get('message') ?? 'An unknown authentication error occurred.';
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen">
+    <div className="flex flex-col items-center justify-center min-h-screen px-4">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="glass p-10 flex flex-col items-center gap-6 max-w-md w-full mx-4 text-center"
+        transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+        className="glass p-10 flex flex-col items-center gap-6 max-w-md w-full text-center"
       >
-        <div className="w-16 h-16 rounded-full bg-danger/15 flex items-center justify-center border border-danger/30">
-          <AlertTriangle className="text-danger" size={32} />
+        <div className="icon-box w-12 h-12 rounded-xl border-danger/20 bg-danger/5">
+          <AlertCircle size={22} strokeWidth={1.75} className="text-danger" />
         </div>
         <div>
-          <h2 className="text-xl font-bold mb-2">Authentication Failed</h2>
-          <p className="text-muted text-sm leading-relaxed">{message}</p>
+          <h2 className="text-base font-semibold tracking-tight mb-2">Authentication Failed</h2>
+          <p className="text-[13px] text-muted leading-relaxed">{message}</p>
         </div>
         <button
           type="button"
           onClick={() => navigate('/dashboard', { replace: true })}
           className="btn-primary px-6 py-2.5"
         >
-          Back to JARVIS
+          Return to JARVIS
         </button>
       </motion.div>
     </div>
