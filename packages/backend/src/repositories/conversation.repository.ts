@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { getDatabase } from '../db/database.js';
+import { allRows, oneRow } from '../db/query.js';
 import type { Conversation, Message, ToolCall, ToolResult } from '../types/index.js';
 
 interface DbConversation {
@@ -48,19 +49,21 @@ export const conversationRepository = {
   // Conversations
   findAllByUserId(userId: string): Conversation[] {
     const db = getDatabase();
-    const rows = db
-      .prepare(
+    const rows = allRows<DbConversation>(
+      db.prepare(
         `SELECT * FROM conversations WHERE user_id = ? ORDER BY updated_at DESC LIMIT 50`,
-      )
-      .all(userId) as DbConversation[];
+      ),
+      userId,
+    );
     return rows.map(mapConversation);
   },
 
   findById(id: string): Conversation | null {
     const db = getDatabase();
-    const row = db
-      .prepare('SELECT * FROM conversations WHERE id = ?')
-      .get(id) as DbConversation | undefined;
+    const row = oneRow<DbConversation>(
+      db.prepare('SELECT * FROM conversations WHERE id = ?'),
+      id,
+    );
     return row ? mapConversation(row) : null;
   },
 
@@ -88,11 +91,13 @@ export const conversationRepository = {
   // Messages
   getMessages(conversationId: string, limit = 50): Message[] {
     const db = getDatabase();
-    const rows = db
-      .prepare(
+    const rows = allRows<DbMessage>(
+      db.prepare(
         `SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at ASC LIMIT ?`,
-      )
-      .all(conversationId, limit) as DbMessage[];
+      ),
+      conversationId,
+      limit,
+    );
     return rows.map(mapMessage);
   },
 
@@ -124,9 +129,10 @@ export const conversationRepository = {
       `UPDATE conversations SET updated_at = datetime('now') WHERE id = ?`,
     ).run(data.conversationId);
 
-    const row = db
-      .prepare('SELECT * FROM messages WHERE id = ?')
-      .get(id) as DbMessage;
+    const row = oneRow<DbMessage>(
+      db.prepare('SELECT * FROM messages WHERE id = ?'),
+      id,
+    )!;
     return mapMessage(row);
   },
 };

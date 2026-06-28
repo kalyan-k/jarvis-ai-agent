@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { getDatabase } from '../db/database.js';
+import { oneRow } from '../db/query.js';
 import type { User } from '../types/index.js';
 
 interface DbUser {
@@ -27,21 +28,22 @@ function mapUser(row: DbUser): User {
 export const userRepository = {
   findById(id: string): User | null {
     const db = getDatabase();
-    const row = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as DbUser | undefined;
+    const row = oneRow<DbUser>(db.prepare('SELECT * FROM users WHERE id = ?'), id);
     return row ? mapUser(row) : null;
   },
 
   findByEmail(email: string): User | null {
     const db = getDatabase();
-    const row = db.prepare('SELECT * FROM users WHERE email = ?').get(email) as DbUser | undefined;
+    const row = oneRow<DbUser>(db.prepare('SELECT * FROM users WHERE email = ?'), email);
     return row ? mapUser(row) : null;
   },
 
   findByGoogleId(googleId: string): User | null {
     const db = getDatabase();
-    const row = db
-      .prepare('SELECT * FROM users WHERE google_id = ?')
-      .get(googleId) as DbUser | undefined;
+    const row = oneRow<DbUser>(
+      db.prepare('SELECT * FROM users WHERE google_id = ?'),
+      googleId,
+    );
     return row ? mapUser(row) : null;
   },
 

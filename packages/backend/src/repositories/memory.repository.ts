@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { getDatabase } from '../db/database.js';
+import { allRows, oneRow } from '../db/query.js';
 import type { MemoryEntry } from '../types/index.js';
 
 interface DbMemory {
@@ -29,39 +30,47 @@ function mapMemory(row: DbMemory): MemoryEntry {
 export const memoryRepository = {
   findAll(userId: string): MemoryEntry[] {
     const db = getDatabase();
-    const rows = db
-      .prepare(
+    const rows = allRows<DbMemory>(
+      db.prepare(
         `SELECT * FROM memory WHERE user_id = ? ORDER BY pinned DESC, updated_at DESC`,
-      )
-      .all(userId) as DbMemory[];
+      ),
+      userId,
+    );
     return rows.map(mapMemory);
   },
 
   findByCategory(userId: string, category: MemoryEntry['category']): MemoryEntry[] {
     const db = getDatabase();
-    const rows = db
-      .prepare(
+    const rows = allRows<DbMemory>(
+      db.prepare(
         `SELECT * FROM memory WHERE user_id = ? AND category = ? ORDER BY updated_at DESC`,
-      )
-      .all(userId, category) as DbMemory[];
+      ),
+      userId,
+      category,
+    );
     return rows.map(mapMemory);
   },
 
   findByKey(userId: string, key: string): MemoryEntry | null {
     const db = getDatabase();
-    const row = db
-      .prepare('SELECT * FROM memory WHERE user_id = ? AND key = ?')
-      .get(userId, key) as DbMemory | undefined;
+    const row = oneRow<DbMemory>(
+      db.prepare('SELECT * FROM memory WHERE user_id = ? AND key = ?'),
+      userId,
+      key,
+    );
     return row ? mapMemory(row) : null;
   },
 
   search(userId: string, query: string): MemoryEntry[] {
     const db = getDatabase();
-    const rows = db
-      .prepare(
+    const rows = allRows<DbMemory>(
+      db.prepare(
         `SELECT * FROM memory WHERE user_id = ? AND (key LIKE ? OR value LIKE ?) ORDER BY updated_at DESC LIMIT 20`,
-      )
-      .all(userId, `%${query}%`, `%${query}%`) as DbMemory[];
+      ),
+      userId,
+      `%${query}%`,
+      `%${query}%`,
+    );
     return rows.map(mapMemory);
   },
 

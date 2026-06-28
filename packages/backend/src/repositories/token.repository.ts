@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from 'crypto';
 import { getDatabase } from '../db/database.js';
+import { oneRow } from '../db/query.js';
 import { env } from '../config/env.js';
 import type { TokenRecord } from '../types/index.js';
 
@@ -53,9 +54,10 @@ function mapToken(row: DbToken): TokenRecord {
 export const tokenRepository = {
   findByUserId(userId: string): TokenRecord | null {
     const db = getDatabase();
-    const row = db
-      .prepare('SELECT * FROM tokens WHERE user_id = ?')
-      .get(userId) as DbToken | undefined;
+    const row = oneRow<DbToken>(
+      db.prepare('SELECT * FROM tokens WHERE user_id = ?'),
+      userId,
+    );
     return row ? mapToken(row) : null;
   },
 
