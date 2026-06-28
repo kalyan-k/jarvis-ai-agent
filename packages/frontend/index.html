@@ -1,10 +1,22 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050816" />
+    <meta name="description" content="JARVIS — Your AI Personal Assistant Operating System" />
     <title>JARVIS AI</title>
+    <script>
+      (function () {
+        var key = 'jarvis_theme';
+        var stored = localStorage.getItem(key);
+        var theme = stored === 'light' ? 'light' : stored === 'dark' ? 'dark' :
+          window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.classList.add(theme);
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

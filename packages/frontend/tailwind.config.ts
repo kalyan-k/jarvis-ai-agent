@@ -8,28 +8,46 @@ export default <Config>{
   theme: {
     extend: {
       colors: {
-        // Neon palette
+        bg: 'var(--bg)',
+        'bg-secondary': 'var(--bg-secondary)',
+        card: 'var(--card)',
+        'card-hover': 'var(--card-hover)',
+        primary: 'var(--primary)',
+        'primary-muted': 'var(--primary-muted)',
+        secondary: 'var(--secondary)',
+        'secondary-muted': 'var(--secondary-muted)',
+        accent: 'var(--accent)',
+        warning: 'var(--warning)',
+        danger: 'var(--danger)',
+        foreground: 'var(--foreground)',
+        muted: 'var(--muted)',
+        border: 'var(--border)',
+        'border-hover': 'var(--border-hover)',
+        glass: 'var(--glass)',
+        'glass-border': 'var(--glass-border)',
+        // Legacy aliases for gradual migration
         neon: {
-          blue: 'hsl(210, 100%, 55%)',
-          cyan: 'hsl(185, 100%, 65%)',
-          purple: 'hsl(260, 100%, 70%)',
-          pink: 'hsl(330, 100%, 70%)',
+          blue: 'var(--primary)',
+          cyan: 'var(--primary)',
+          purple: 'var(--secondary)',
+          pink: 'var(--secondary)',
         },
-        // Glassmorphism translucent layers
-        glass: {
-          default: 'rgba(255, 255, 255, 0.12)',
-          darker: 'rgba(0, 0, 0, 0.24)',
-        },
-        // Dark theme greys
         background: {
-          DEFAULT: '#0a0a0a',
-          secondary: '#121212',
-          tertiary: '#1c1c1c',
+          DEFAULT: 'var(--bg)',
+          secondary: 'var(--bg-secondary)',
+          tertiary: 'var(--card)',
         },
-        foreground: {
-          DEFAULT: '#e5e5e5',
-          muted: '#999999',
-        },
+        'foreground-muted': 'var(--muted)',
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      boxShadow: {
+        neon: 'var(--shadow-glow)',
+        glass: 'var(--shadow)',
+        card: 'var(--shadow)',
+        'card-hover': 'var(--shadow), var(--shadow-glow)',
       },
       backdropBlur: {
         xs: '2px',
@@ -37,25 +55,29 @@ export default <Config>{
         md: '8px',
         lg: '12px',
         xl: '16px',
-      },
-      boxShadow: {
-        neon: '0 0 10px rgba(0, 191, 255, 0.6), 0 0 30px rgba(0, 191, 255, 0.4)',
-        glass: '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
+        '2xl': '24px',
       },
       animation: {
-        pulseGlow: 'pulseGlow 2s infinite',
+        pulseGlow: 'pulseGlow 3s ease-in-out infinite',
         float: 'float 6s ease-in-out infinite',
+        shimmer: 'shimmer 1.5s infinite',
       },
       keyframes: {
         pulseGlow: {
-          '0%, 100%': { boxShadow: '0 0 8px rgba(0,191,255,0.5)' },
-          '50%': { boxShadow: '0 0 20px rgba(0,191,255,0.9)' },
+          '0%, 100%': { filter: 'drop-shadow(0 0 4px rgba(0,212,255,0.4))' },
+          '50%': { filter: 'drop-shadow(0 0 12px rgba(0,212,255,0.7))' },
         },
         float: {
-          '0%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-12px)' },
-          '100%': { transform: 'translateY(0px)' },
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-8px)' },
         },
+        shimmer: {
+          '0%': { backgroundPosition: '200% 0' },
+          '100%': { backgroundPosition: '-200% 0' },
+        },
+      },
+      transitionDuration: {
+        theme: '350ms',
       },
     },
   },

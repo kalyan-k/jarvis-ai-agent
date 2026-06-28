@@ -1,9 +1,81 @@
-/* Global resets and custom fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+/* Premium typography */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ============================================================
+   THEME TOKENS — Dark (default)
+   ============================================================ */
+:root,
+.dark {
+  --bg: #050816;
+  --bg-secondary: #0a0f1e;
+  --card: #101828;
+  --card-hover: #1a2332;
+  --primary: #00d4ff;
+  --primary-muted: rgba(0, 212, 255, 0.15);
+  --secondary: #8b5cf6;
+  --secondary-muted: rgba(139, 92, 246, 0.15);
+  --accent: #4ade80;
+  --warning: #fbbf24;
+  --danger: #ef4444;
+  --foreground: #f9fafb;
+  --muted: #94a3b8;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(0, 212, 255, 0.35);
+  --glass: rgba(16, 24, 40, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 24px rgba(0, 212, 255, 0.12);
+  --gradient-bg: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(0, 212, 255, 0.08), transparent),
+    radial-gradient(ellipse 60% 50% at 100% 0%, rgba(139, 92, 246, 0.06), transparent),
+    linear-gradient(180deg, #050816 0%, #0a0f1e 100%);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.15);
+  --prose-invert: 1;
+}
+
+/* ============================================================
+   THEME TOKENS — Light
+   ============================================================ */
+.light {
+  --bg: #f7f9fc;
+  --bg-secondary: #eef2f7;
+  --card: #ffffff;
+  --card-hover: #f8fafc;
+  --primary: #2563eb;
+  --primary-muted: rgba(37, 99, 235, 0.1);
+  --secondary: #7c3aed;
+  --secondary-muted: rgba(124, 58, 237, 0.1);
+  --accent: #10b981;
+  --warning: #f59e0b;
+  --danger: #dc2626;
+  --foreground: #111827;
+  --muted: #6b7280;
+  --border: rgba(0, 0, 0, 0.08);
+  --border-hover: rgba(37, 99, 235, 0.35);
+  --glass: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(0, 0, 0, 0.06);
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  --shadow-glow: 0 0 24px rgba(37, 99, 235, 0.08);
+  --gradient-bg: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(37, 99, 235, 0.06), transparent),
+    radial-gradient(ellipse 60% 50% at 100% 0%, rgba(124, 58, 237, 0.04), transparent),
+    linear-gradient(180deg, #f7f9fc 0%, #eef2f7 100%);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.15);
+  --prose-invert: 0;
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+html {
+  color-scheme: dark;
+}
+
+html.light {
+  color-scheme: light;
+}
 
 html,
 body,
@@ -11,33 +83,219 @@ body,
   height: 100%;
   margin: 0;
   padding: 0;
-  font-family: 'Inter', sans-serif;
-  background: var(--bg-gradient);
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--gradient-bg);
+  background-color: var(--bg);
   color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Neon glass background */
-:root {
-  --bg-gradient: linear-gradient(135deg, #0a0a0a 0%, #121212 100%);
-  --foreground: #e5e5e5;
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.2s ease,
+    box-shadow 0.35s ease !important;
 }
 
-/* Utility classes for glass panels */
-.glass {
-  @apply backdrop-blur-md bg-glass-default border border-glass-darker rounded-xl shadow-glass;
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+@layer components {
+  .glass {
+    @apply backdrop-blur-xl rounded-2xl;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow);
+  }
+
+  .glass-card {
+    @apply glass p-6 transition-all duration-300;
+  }
+
+  .glass-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow), var(--shadow-glow);
+    transform: translateY(-2px);
+  }
+
+  .gradient-border {
+    position: relative;
+    background: var(--card);
+    border-radius: 1rem;
+  }
+
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  .neon-text {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .neon-pulse {
+    animation: pulseGlow 3s ease-in-out infinite;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200;
+    background: var(--primary-muted);
+    color: var(--primary);
+    border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--primary) 25%, transparent);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--primary) 30%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm transition-all duration-200;
+    color: var(--muted);
+    border: 1px solid transparent;
+  }
+
+  .btn-ghost:hover {
+    color: var(--foreground);
+    background: var(--primary-muted);
+    border-color: var(--border);
+  }
+
+  .input-field {
+    @apply w-full rounded-xl py-3 px-4 text-sm transition-all duration-200 outline-none;
+    background: color-mix(in srgb, var(--card) 80%, transparent);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+  }
+
+  .input-field:focus {
+    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+    box-shadow: 0 0 0 3px var(--primary-muted);
+  }
+
+  .input-field:disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+
+  .skeleton {
+    @apply rounded-lg animate-pulse;
+    background: linear-gradient(
+      90deg,
+      var(--card) 0%,
+      color-mix(in srgb, var(--muted) 15%, var(--card)) 50%,
+      var(--card) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 3px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .prose-jarvis {
+    @apply prose prose-sm max-w-none;
+  }
+
+  .dark .prose-jarvis {
+    @apply prose-invert;
+  }
+
+  .prose-jarvis pre {
+    @apply rounded-xl border;
+    background: var(--bg-secondary) !important;
+    border-color: var(--border) !important;
+  }
+
+  .prose-jarvis code {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--primary);
+  }
 }
 
-/* Neon pulse animation */
-.neon-pulse {
-  animation: pulseGlow 2s infinite;
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes pulseGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--primary) 40%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--primary) 70%, transparent));
+  }
 }
 
-/* Scrollbar styling */
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100vh);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Scrollbar global */
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-track {
