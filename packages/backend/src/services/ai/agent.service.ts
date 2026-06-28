@@ -4,11 +4,13 @@ import {
   type FunctionCall,
   HarmCategory,
   HarmBlockThreshold,
+  FunctionCallingMode,
 } from '@google/generative-ai';
 import { env } from '../../config/env.js';
-import { GEMINI_MODEL, AGENT_MAX_ITERATIONS } from '../../config/constants.js';
+import { AGENT_MAX_ITERATIONS } from '../../config/constants.js';
 import { toolDeclarations, executeTool } from './tools/registry.js';
 import { getSystemPrompt } from './gemini.service.js';
+import { formatGeminiError } from './gemini-errors.js';
 import { memoryRepository } from '../../repositories/memory.repository.js';
 import { conversationRepository } from '../../repositories/conversation.repository.js';
 import type { AgentStep, StreamChunk, ToolCall, Message } from '../../types/index.js';
@@ -56,7 +58,7 @@ export async function* runAgentStream(params: {
   // Initialize Gemini
   const genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY);
   const model = genAI.getGenerativeModel({
-    model: GEMINI_MODEL,
+    model: env.GEMINI_MODEL,
     safetySettings: [
       { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
       { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
@@ -67,7 +69,7 @@ export async function* runAgentStream(params: {
       maxOutputTokens: 8192,
     },
     tools: [{ functionDeclarations: toolDeclarations }],
-    toolConfig: { functionCallingConfig: { mode: 'AUTO' as const } },
+    toolConfig: { functionCallingConfig: { mode: FunctionCallingMode.AUTO } },
   });
 
   const chat = model.startChat({ history: geminiHistory });
@@ -184,8 +186,7 @@ export async function* runAgentStream(params: {
       }
 
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Agent error';
-      yield { type: 'error', error: msg };
+      yield { type: 'error', error: formatGeminiError(error) };
       break;
     }
   }

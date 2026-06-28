@@ -121,15 +121,15 @@ async function bootstrap() {
   try {
     await fastify.listen({ port: env.PORT, host: '0.0.0.0' });
     console.log(`
-╔══════════════════════════════════════════════╗
-║                                              ║
-║        J A R V I S   A I   S E R V E R       ║
-║                                              ║
-║   🚀 Running on http://localhost:${env.PORT}        ║
-║   📡 Environment: ${env.NODE_ENV.padEnd(24)}║
-║   🧠 Gemini Model: gemini-2.0-flash-exp     ║
-║                                              ║
-╚══════════════════════════════════════════════╝
+╔════════════════════════════════════════════════════════╗
+║                                                        ║
+║        J A R V I S   A I   S E R V E R                 ║
+║                                                        ║
+║   🚀 Running on http://localhost:${env.PORT}           ║
+║   📡 Environment: ${env.NODE_ENV.padEnd(24)}           ║
+║   🧠 Gemini Model: ${env.GEMINI_MODEL.padEnd(21)}      ║
+║                                                        ║
+╚════════════════════════════════════════════════════════╝
     `);
   } catch (err) {
     fastify.log.error(err);

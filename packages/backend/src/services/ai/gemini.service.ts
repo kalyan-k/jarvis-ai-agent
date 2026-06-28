@@ -7,9 +7,9 @@ import {
   type Tool,
   HarmCategory,
   HarmBlockThreshold,
+  FunctionCallingMode,
 } from '@google/generative-ai';
 import { env } from '../../config/env.js';
-import { GEMINI_MODEL } from '../../config/constants.js';
 
 let genAI: GoogleGenerativeAI | null = null;
 
@@ -60,7 +60,7 @@ export function createChatModel(tools?: FunctionDeclaration[]): GenerativeModel 
     : [];
 
   return getGenAI().getGenerativeModel({
-    model: GEMINI_MODEL,
+    model: env.GEMINI_MODEL,
     safetySettings: SAFETY_SETTINGS,
     generationConfig: {
       temperature: 0.7,
@@ -69,7 +69,7 @@ export function createChatModel(tools?: FunctionDeclaration[]): GenerativeModel 
       maxOutputTokens: 8192,
     },
     tools: toolConfig,
-    toolConfig: toolConfig.length ? { functionCallingConfig: { mode: 'AUTO' as const } } : undefined,
+    toolConfig: toolConfig.length ? { functionCallingConfig: { mode: FunctionCallingMode.AUTO } } : undefined,
   });
 }
 

@@ -9,8 +9,9 @@ export const GOOGLE_SCOPES = [
   'https://www.googleapis.com/auth/contacts.readonly',
 ];
 
-export const GEMINI_MODEL = 'gemini-2.0-flash-exp';
-export const GEMINI_PRO_MODEL = 'gemini-1.5-pro';
+/** @deprecated Use env.GEMINI_MODEL — kept for imports that predate env config */
+export const GEMINI_MODEL = 'gemini-2.5-flash';
+export const GEMINI_PRO_MODEL = 'gemini-2.5-pro';
 
 export const MAX_CONVERSATION_HISTORY = 50;
 export const MAX_EMAIL_FETCH = 20;

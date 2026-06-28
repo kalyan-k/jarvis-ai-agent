@@ -137,7 +137,7 @@ const Settings: React.FC = () => {
           </div>
           <div className="p-3 rounded-xl bg-card border border-border">
             <p className="text-muted text-xs mb-1">Model</p>
-            <p className="font-medium">Gemini 2.0 Flash</p>
+            <p className="font-medium">Gemini 2.5 Flash</p>
           </div>
           <div className="p-3 rounded-xl bg-card border border-border">
             <p className="text-muted text-xs mb-1 flex items-center gap-1">
